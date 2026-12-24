@@ -128,10 +128,11 @@ export function buildVenue(scene, venue, opts = {}) {
     }
   }
   if (venue.crowd > 0 && opts.crowd !== false) {
-    // Grandstand steps
-    for (const side of [1, -1]) for (let row = 0; row < 5; row++) {
-      const step = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.5 * (row + 1), 28), new THREE.MeshLambertMaterial({ color: 0x3a3f44 }));
-      step.position.set(side * (7.5 + row * 0.9), 0.25 * (row + 1) - 0.5, 0); g.add(step);
+    // Grandstand steps: low and only as long as the court, so the stands do not fill the sides of a wide screen
+    const ROWS = 3, RISE = 0.4, LEN = 20;
+    for (const side of [1, -1]) for (let row = 0; row < ROWS; row++) {
+      const step = new THREE.Mesh(new THREE.BoxGeometry(0.9, RISE * (row + 1), LEN), new THREE.MeshLambertMaterial({ color: 0x3a3f44 }));
+      step.position.set(side * (7.5 + row * 0.9), RISE / 2 * (row + 1) - RISE, 0); g.add(step);
     }
 
     // Instanced stadium seats (cushion + backrest in venue/court theme color)
@@ -148,10 +149,10 @@ export function buildVenue(scene, venue, opts = {}) {
 
     const allSeats = [];
     for (const side of [1, -1]) {
-      for (let row = 0; row < 5; row++) {
+      for (let row = 0; row < ROWS; row++) {
         const px = side * (7.5 + row * 0.9);
-        const py = row * 0.5;
-        for (let z = -12.6; z <= 12.6; z += 0.7) {
+        const py = row * RISE;
+        for (let z = -9.45; z <= 9.5; z += 0.7) {
           allSeats.push({ side, row, px, py, pz: z });
         }
       }
