@@ -6,12 +6,17 @@ const TAU_MOVE = 0.2; // s; position/lookAt damping, ~0.6s to settle after a mod
 
 // TV view: a long lens from further back and higher up, so the far half is not tiny and both baselines stay in frame.
 const TV = { y: 10, z: 26, lookY: 0.4 };
+const BEHIND_MIN = 12.5;  // 'behind' view: nearest the camera comes to the net (the back glass is at 10)
 const NEAR_FIT = 0.38;  // tan of the half-width the near baseline (±5 m) needs: narrow windows widen the lens by this
 
-// Lens and aim of the TV view for a screen shape. Phones in landscape are short, so the sky is cropped for a bigger court.
-export function tvLens(aspect) {
-  if (aspect >= 1.95) return { fov: 29, lookZ: -1.5 };
-  return { fov: Math.max(32, 2 * Math.atan(NEAR_FIT / aspect) * 180 / Math.PI), lookZ: -4 };
+// Lens and aim of the TV view for a screen shape and ball height. Normally the sky is cropped so the court fills the screen;
+// for a high lob the lens eases out to a wider one, so the ball stays in the picture.
+export function tvLens(aspect, ballY = 0) {
+  const fit = 2 * Math.atan(NEAR_FIT / aspect) * 180 / Math.PI;
+  const fov = Math.max(25.5, fit), lookZ = Math.max(-4, 1.25 - (fov - 25.5) * 0.8);
+  const wide = aspect >= 1.95 ? { fov: 29, lookZ: -1.5 } : { fov: Math.max(32, fit), lookZ: -4 };
+  const k = Math.min(1, Math.max(0, (ballY - 3) / 2.5));
+  return { fov: fov + (wide.fov - fov) * k, lookZ: lookZ + (wide.lookZ - lookZ) * k };
 }
 
 // Phones: the real ball is only 2 px wide in the TV view. Drawn size factor so it is about BALL_PX wide on screen;
@@ -91,14 +96,14 @@ export function createCameraRig(camera, domElement) {
           followX = sm(followX, bx * 0.35, 0.45);
           followZ = sm(followZ, bz * 0.05, 0.6);
           wantPos.set(followX * 0.6, TV.y + Math.max(0, by - 1.8) * 0.2, TV.z * s);
-          const lens = tvLens(camera.aspect);
+          const lens = tvLens(camera.aspect, by);
           wantLook.set(followX * 0.85, TV.lookY + by * 0.06, (lens.lookZ + followZ) * s);
           wantFov = lens.fov;
           break;
         }
         case 'behind':
           followX = sm(followX, me[0], 0.3); followZ = sm(followZ, me[1], 0.3);
-          wantPos.set(followX * 0.85, 2.6, followZ + 4 * s);
+          wantPos.set(followX * 0.85, 2.6, Math.max(followZ * s + 4, BEHIND_MIN) * s);  // never through the back glass into the court
           wantLook.set(followX * 0.5, 1.2, -6 * s);
           break;
         case 'side':
