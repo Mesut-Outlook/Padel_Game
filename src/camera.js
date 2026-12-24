@@ -14,6 +14,14 @@ export function tvLens(aspect) {
   return { fov: Math.max(32, 2 * Math.atan(NEAR_FIT / aspect) * 180 / Math.PI), lookZ: -4 };
 }
 
+// Phones: the real ball is only 2 px wide in the TV view. Drawn size factor so it is about BALL_PX wide on screen;
+// capped, so a far ball still looks smaller than a near one. Close-up cameras keep the real size. Looks only, not physics.
+const BALL_PX = 8, BALL_MAX = 4;
+export function ballScale(dist, fov, screenH) {
+  const px = 0.066 * screenH / (2 * dist * Math.tan(fov * Math.PI / 360));
+  return Math.min(BALL_MAX, Math.max(1, BALL_PX / px));
+}
+
 export function createCameraRig(camera, domElement) {
   const controls = new OrbitControls(camera, domElement);
   controls.enabled = false;

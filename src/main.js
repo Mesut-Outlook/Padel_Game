@@ -8,7 +8,7 @@ import { newWorld, stepWorld, snapshot, serveX, REPLAY } from './game.js';
 import { scoreText, serverId } from './rules.js';
 import { buildVenue, buildBall } from './court.js';
 import { createAvatar } from './player.js';
-import { createCameraRig } from './camera.js';
+import { ballScale, createCameraRig } from './camera.js';
 import { createReplay } from './replay.js';
 import { aiInput } from './ai.js';
 import { readLocal, readGamepad, consumePressed, clearPressed, localControl } from './input.js';
@@ -1441,7 +1441,8 @@ function loop(now) {
   if (view.s === 'serve' && avatars[srv]) avatars[srv].ballHand(ballHold).sub(tmpV.set(...view.b));
   else if (view.s === 'toss') ballHold.multiplyScalar(Math.exp(-dt / 0.08));
   else ballHold.set(0, 0, 0);
-  ballView.set([view.b[0] + ballHold.x, view.b[1] + ballHold.y, view.b[2] + ballHold.z]);
+  ballView.set([view.b[0] + ballHold.x, view.b[1] + ballHold.y, view.b[2] + ballHold.z],
+    isTouch() ? ballScale(camera.position.distanceTo(tmpV.set(...view.b)), camera.fov, innerHeight) : 1);
   const focus = humans[0] ?? 0;
   coach(dt);
   if (punchPid != null) { const h = view.pl[punchPid]; if (h) rig.punch([h[0], h[1]], punchPid < 2 ? 0 : 1, 1.0); punchPid = null; }

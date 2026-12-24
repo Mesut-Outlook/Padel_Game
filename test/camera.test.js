@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PerspectiveCamera, Vector3 } from 'three';
-import { createCameraRig } from '../src/camera.js';
+import { ballScale, createCameraRig } from '../src/camera.js';
 
 const noop = () => {};
 const dom = { style: {}, addEventListener: noop, removeEventListener: noop, getRootNode: () => ({ addEventListener: noop, removeEventListener: noop }) };
@@ -40,4 +40,11 @@ test('the free camera gets the normal lens back', () => {
   assert.ok(camera.fov < 40);
   rig.set('free');
   assert.equal(camera.fov, 50);
+});
+
+test('phones draw the ball bigger in the TV view, real size up close, and a far ball stays smaller than a near one', () => {
+  const px = d => ballScale(d, 29, 390) * 0.066 * 390 / (2 * d * Math.tan(29 * Math.PI / 360));
+  assert.ok(ballScale(27, 29, 390) >= 3.5);
+  assert.ok(px(36) >= 5 && px(36) < px(18));
+  assert.equal(ballScale(3, 50, 390), 1);
 });

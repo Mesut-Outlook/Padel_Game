@@ -486,7 +486,7 @@ export function buildBall(scene) {
   scene.add(ball, shadow);
   return {
     ball, shadow,
-    set(p) {
+    set(p, k = 1) {  // k: drawn size (phones draw it bigger, see ballScale)
       // roll the ball along its path so the seam visibly spins
       const dx = p[0] - last.x, dz = p[2] - last.z, d = Math.hypot(dx, dz);
       if (d > 1e-4 && d < 1) ball.rotateOnWorldAxis(axis.set(dz, 0, -dx).normalize(), d / 0.033 * 0.5);
@@ -495,10 +495,11 @@ export function buildBall(scene) {
       if (streak.visible) {
         streak.position.set(p[0], p[1], p[2]);
         streak.quaternion.setFromUnitVectors(up, dir.normalize());
-        streak.scale.set(1, Math.min(d3 * 3, 1.2), 1);
+        streak.scale.set(k, Math.min(d3 * 3, 1.2), k);
       }
       last.set(p[0], p[1], p[2]);
-      ball.position.set(p[0], p[1], p[2]); shadow.position.set(p[0], 0.006, p[2]);
+      ball.scale.setScalar(k); shadow.scale.setScalar(k);
+      ball.position.set(p[0], Math.max(p[1], 0.033 * k), p[2]); shadow.position.set(p[0], 0.006, p[2]);
     },
   };
 }
