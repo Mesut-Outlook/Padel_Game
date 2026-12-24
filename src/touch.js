@@ -53,7 +53,8 @@ export function mountTouch(el) {
     if (id !== null) return;
     id = e.pointerId; cx = e.clientX; cy = e.clientY;
     try { zone.setPointerCapture(id); } catch { /* synthetic or already lifted pointer */ }
-    base.style.left = `${cx}px`; base.style.top = `${cy}px`; base.hidden = false;
+    const z = zone.getBoundingClientRect();  // the base is placed inside the zone, which starts lower than the screen's top
+    base.style.left = `${cx - z.left}px`; base.style.top = `${cy - z.top}px`; base.hidden = false;
     move(e);
   });
   zone.addEventListener('pointermove', (e) => { if (e.pointerId === id) move(e); });

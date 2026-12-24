@@ -801,7 +801,7 @@ try { const u = new URL(location.href), r = u.searchParams.get('room'), s = u.se
   /* touch controls (src/touch.js): touch screens only; the stick appears where the left thumb lands */
   #touchUi { position: fixed; inset: 0; z-index: 3; pointer-events: none; }
   #touchUi .tc-zone { position: absolute; left: 0; bottom: 0; width: 45%; height: 75%; pointer-events: auto; touch-action: none; }
-  #touchUi .tc-base { position: absolute; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; border: 2px solid rgba(255,255,255,.35); background: rgba(10,18,28,.35); }
+  #touchUi .tc-base { position: absolute; box-sizing: border-box; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; border: 2px solid rgba(255,255,255,.35); background: rgba(10,18,28,.35); }
   #touchUi .tc-knob { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; background: rgba(216,245,58,.85); }
   #touchUi .tc-btns { position: absolute; right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); width: 260px; height: 260px; pointer-events: none; transform-origin: bottom right; }
   #touchUi .tc-btn { touch-action: none; user-select: none; -webkit-user-select: none; width: 62px; height: 62px; border-radius: 50%; border: 2px solid rgba(255,255,255,.4); background: rgba(10,18,28,.6); color: #fff; font: 800 13px 'Barlow Condensed', 'Oswald', system-ui; letter-spacing: 1px; padding: 0; pointer-events: auto; }
@@ -811,6 +811,7 @@ try { const u = new URL(location.href), r = u.searchParams.get('room'), s = u.se
   #touchUi .tc-ring { width: 60px; height: 60px; font-size: 12px; letter-spacing: .5px; }
   #touchUi .tc-mini { width: 58px; height: 58px; font-size: 10.5px; letter-spacing: .3px; background: rgba(255,159,67,.3); border-color: rgba(255,159,67,.8); }  /* special shots, orange like kontroller.html */
   @media (max-height: 420px) { #touchUi .tc-btns { transform: scale(.82); } }  /* small phones: the ring stays clear of the scoreboard */
+  @media (max-height: 290px) { #touchUi .tc-btns { transform: scale(.74); } }  /* iPhone SE 1 with Safari's bars: clear of the top buttons */
   #touchUi .tc-top { position: absolute; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); left: auto; display: flex; gap: 8px; pointer-events: auto; }
   #touchUi .tc-small { width: 44px; height: 44px; font-size: 18px; }
   #touchUi .tc-tips { position: absolute; inset: 0; pointer-events: none; }  /* play goes on under the tips */
